@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電腦影像處理 8–14 講單數題練習</title>
+  <style>
+    :root {
+      --primary: #0F4761;
+      --primary-light: #1a668a;
+      --primary-bg: #eef6fa;
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 71, 97, 0.16);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .header-sub {
+      font-size: 0.85rem;
+      opacity: 0.86;
+      margin-top: 2px;
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .container {
+      max-width: 960px;
+      margin: 18px auto 60px;
+      padding: 0 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--primary-light); color: var(--primary); }
+    button.active, button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-light); color: #fff; }
+    button.danger { color: var(--err); border-color: #fecaca; }
+    button.danger:hover { background: var(--err-bg); border-color: var(--err); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-num { background: var(--primary-bg); color: var(--primary); }
+    .badge-ch { background: #f1f5f9; color: #334155; }
+    .badge-wrong { background: var(--err-bg); color: var(--err); }
+    .badge-done { background: var(--ok-bg); color: var(--ok); }
+    .q-stem {
+      font-size: 1.06rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+      white-space: pre-line;
+    }
+    .q-stem .q-label {
+      color: var(--primary);
+      margin-right: 4px;
+    }
+    .scratchpad {
+      width: 100%;
+      min-height: 90px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    .answer-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+      margin-top: 12px;
+      white-space: pre-line;
+      font-size: 0.95rem;
+    }
+    .answer-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .self-grade {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+    }
+    .star-btn.starred {
+      background: var(--warn-bg);
+      border-color: #f59e0b;
+      color: var(--warn);
+    }
+    @media (max-width: 600px) {
+      .q-card { padding: 15px; }
+      .q-stem { font-size: 1rem; }
+      .shortcut-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>電腦影像處理 8–14 講單數題練習</h1>
+        <div class="header-sub">重新編號第 1–15 題（第 8–13 講單數題，第 14 講無單數題）</div>
+      </div>
+      <div class="stats-bar" id="statsBar"></div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="panel">
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="chapterFilter">章節範圍</label>
+          <select id="chapterFilter">
+            <option value="all">全部章節（共 15 題）</option>
+            <option value="8">第八講（第 1–3 題）</option>
+            <option value="9">第九講（第 4–5 題）</option>
+            <option value="10">第十講（第 6–7 題）</option>
+            <option value="11">第十一講（第 8–9 題）</option>
+            <option value="12">第十二講（第 10–12 題）</option>
+            <option value="13">第十三講（第 13–15 題）</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="scopeFilter">作答狀態</label>
+          <select id="scopeFilter">
+            <option value="all">全部題目</option>
+            <option value="unanswered">只看未作答</option>
+            <option value="wrong">只看待複習（錯題本）</option>
+            <option value="starred">只看收藏題</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="btn-group">
+          <button id="modeQuizBtn" class="active">逐題練習</button>
+          <button id="modeListBtn">列表總覽</button>
+          <button id="shuffleBtn">隨機出題</button>
+          <button id="toggleAllAnsBtn" style="display:none;">全部展開解答</button>
+        </div>
+        <div class="btn-group">
+          <button id="resetProgressBtn" class="danger">重置作答紀錄</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainArea"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"id":"img_q_1","num":1,"label":"第 1 題","chapterNum":8,"chapterTitle":"第八講","stem":"何謂圖層？","answer":"圖層就像是一張張的投影片，堆疊起來形成目前的影像。每個圖層都有自己的獨立影像，上面圖層的影像會覆蓋下面圖層的影像。調整圖層堆疊的順序，會影響影像的上下順序。當影像有多個圖層時，對影像進行編輯時，只會影響到作用中的圖層，只要點選圖層名稱即會使它變成作用中圖層。"},{"id":"img_q_2","num":2,"label":"第 2 題","chapterNum":8,"chapterTitle":"第八講","stem":"如何刪除一個圖層？","answer":"有三種方式可以刪除圖層：\n　1. 先在圖層浮動視窗選定要刪除的圖層，在圖層功能表中選擇刪除即可。\n　2. 先在圖層浮動視窗選定要刪除的圖層，直接將它拖曳到浮動視窗下方的垃圾桶按鈕。\n　3. 先在圖層浮動視窗選定要刪除的圖層，再從圖層浮動視窗功能表中選擇刪除圖層。"},{"id":"img_q_3","num":3,"label":"第 3 題","chapterNum":8,"chapterTitle":"第八講","stem":"何謂合併圖層？","answer":"合併圖層又可區分為向下合併、合併可見圖層、影像平面化三種。向下合併是將所選圖層和下一個圖層合併；合併可見圖層是將顯示狀態的圖層合併成一個圖層，合併後的結果會存入最下面一層的圖層；影像平面化則是將所有圖層合併為一個背景圖層，並捨棄隱藏圖層。"},{"id":"img_q_4","num":4,"label":"第 4 題","chapterNum":9,"chapterTitle":"第九講","stem":"何謂調整圖層？","answer":"調整圖層主要針對原圖的亮度、色階、曝光度等做調整的圖層，也可以根據飽和度、色彩平衡等做調整。使用圖層調整的好處是，在不更改原圖的情況下，套用調整圖層可以快速看到調整後的結果，並且可以根據不同的調整找出適合的調整方法。"},{"id":"img_q_5","num":5,"label":"第 5 題","chapterNum":9,"chapterTitle":"第九講","stem":"圖層的種類有哪些？","answer":"填色圖層、調整圖層、圖層樣式以及文字圖層。"},{"id":"img_q_6","num":6,"label":"第 6 題","chapterNum":10,"chapterTitle":"第十講","stem":"何謂水平文字遮色片？如何使用？","answer":"使用水平文字遮色片輸入文字時，影像會自動切換到遮罩模式，使用遮罩模式輸入文字後，可以直接在此模式下編輯文字效果，若切換到標準模式，文字就會變成選取區。"},{"id":"img_q_7","num":7,"label":"第 7 題","chapterNum":10,"chapterTitle":"第十講","stem":"如何建立彎曲文字？","answer":"選取文字工具列後，輸入文字，選取文字工具列的彎曲文字選項，選擇弧形以及彎曲程度，即可得到彎曲文字的效果。"},{"id":"img_q_8","num":8,"label":"第 8 題","chapterNum":11,"chapterTitle":"第十一講","stem":"何謂遮罩（遮色片 Mask）？","answer":"就是以灰階色彩來設定影像中可以編輯或處理的區域。遮罩是選取區域的另一種呈現方式，被選取區域可以變成遮色片的未遮罩區域，可以編修內容。"},{"id":"img_q_9","num":9,"label":"第 9 題","chapterNum":11,"chapterTitle":"第十一講","stem":"圖層遮罩如何使用？","answer":"(1) 先開啟兩張照片，例如照片 A 以及照片 B\n　(2) 將照片 B 拖曳到照片 A 上方，使其成為上層圖層，並確認照片 A 在圖層面板的上方。\n　(3) 點選照片 A，新增圖層遮罩，圖層右邊會出現一個白色遮罩縮圖。\n　(4) 將前景色設定為黑色，利用筆刷工具塗抹天空區域，照片 B 的天空區域便會融合到照片 A。"},{"id":"img_q_10","num":10,"label":"第 10 題","chapterNum":12,"chapterTitle":"第十二講","stem":"何謂階調分布圖（histogram）？","answer":"是一個記錄影像明暗分布的圖表，他將影像中每一個像素的明暗資訊統計之後，再以圖表的方式呈現出來。藉由查看階調分布圖，我們能夠明確掌握影像階調的分布情形。"},{"id":"img_q_11","num":11,"label":"第 11 題","chapterNum":12,"chapterTitle":"第十二講","stem":"何謂負片效果？如何調整？","answer":"將影像的顏色轉換為對應的互補色，假如像素的明亮值為 255，經過處理後會轉為 0。藉由階調分布圖的倒轉，我們能夠使影像呈現負片的效果。執行〈影像＼調整＼負片效果〉即可調整。"},{"id":"img_q_12","num":12,"label":"第 12 題","chapterNum":12,"chapterTitle":"第十二講","stem":"何謂均勻分配？","answer":"自動尋找影像中最亮與最暗的像素，將明亮度重新分布，讓畫面的明度感更為平衡。"},{"id":"img_q_13","num":13,"label":"第 13 題","chapterNum":13,"chapterTitle":"第十三講","stem":"請列舉三項扭曲效果。","answer":"(1) 內縮和外擴；(2) 扭轉效果；(3) 波形效果"},{"id":"img_q_14","num":14,"label":"第 14 題","chapterNum":13,"chapterTitle":"第十三講","stem":"何謂濾鏡收藏館？","answer":"只要加上簡單的濾鏡就可以對影像作快速的變化，例如從〈濾鏡／濾鏡收藏館〉可以快速呈現濾鏡對於影像的作用。例如可以為影像加上逼真的繪畫藝術質感，如水彩、版畫、彩色鉛筆等藝術化效果。選取濾鏡選單，選擇濾鏡收藏館可以進入不同的風格的濾鏡。"},{"id":"img_q_15","num":15,"label":"第 15 題","chapterNum":13,"chapterTitle":"第十三講","stem":"何謂雜訊效果？","answer":"可以增加或移除影像中雜色的像素，例如可以去除斑點、汙點或減少雜訊、增加雜訊等。"}];
+    const STORAGE_KEY = "img_proc_8_14_odd_quiz_v1";
+
+    let state = loadState();
+    let mode = "quiz";
+    let shuffled = false;
+    let showAllListAns = false;
+    let currentIndex = 0;
+    let filtered = [];
+    let revealedMap = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { results: {}, starred: {}, notes: {} };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function applyFilters(resetIdx = true) {
+      const ch = document.getElementById("chapterFilter").value;
+      const sc = document.getElementById("scopeFilter").value;
+
+      filtered = QUESTIONS.filter(q => {
+        if (ch !== "all" && String(q.chapterNum) !== ch) return false;
+        const res = state.results[q.id];
+        if (sc === "unanswered" && res) return false;
+        if (sc === "wrong" && res !== "wrong") return false;
+        if (sc === "starred" && !state.starred[q.id]) return false;
+        return true;
+      });
+
+      if (shuffled) {
+        for (let i = filtered.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+        }
+      }
+      if (resetIdx) currentIndex = 0;
+      if (currentIndex >= filtered.length) currentIndex = Math.max(0, filtered.length - 1);
+      render();
+    }
+
+    function renderStats() {
+      const total = QUESTIONS.length;
+      const resVals = Object.values(state.results);
+      const right = resVals.filter(v => v === "right").length;
+      const wrong = resVals.filter(v => v === "wrong").length;
+      const starred = Object.values(state.starred).filter(Boolean).length;
+      document.getElementById("statsBar").innerHTML = `
+        <span class="stat-pill">已掌握 ${right} / ${total}</span>
+        <span class="stat-pill">待複習 ${wrong}</span>
+        <span class="stat-pill">收藏 ${starred}</span>
+      `;
+    }
+
+    function renderQuestionCard(q, isListMode) {
+      const res = state.results[q.id];
+      const isStarred = !!state.starred[q.id];
+      const isRevealed = isListMode ? (showAllListAns || !!revealedMap[q.id]) : !!revealedMap[q.id];
+      const noteVal = state.notes[q.id] || "";
+
+      let statusBadge = "";
+      if (res === "right") statusBadge = `<span class="badge badge-done">✓ 已掌握</span>`;
+      else if (res === "wrong") statusBadge = `<span class="badge badge-wrong">✗ 待複習</span>`;
+
+      let ansHtml = "";
+      if (isRevealed) {
+        ansHtml = `
+          <div class="answer-box">
+            <span class="answer-title">參考解答</span>
+            <div>${escHtml(q.answer)}</div>
+          </div>
+          <div class="self-grade">
+            <button onclick="markSelf('${q.id}', 'right')" class="${res === "right" ? "active" : ""}">✓ 我已掌握</button>
+            <button onclick="markSelf('${q.id}', 'wrong')" class="${res === "wrong" ? "danger" : ""}">✗ 加入待複習</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="q-card">
+          <div class="q-meta">
+            <div class="badges">
+              <span class="badge badge-num">${escHtml(q.label)}</span>
+              <span class="badge badge-ch">${escHtml(q.chapterTitle)}</span>
+              ${statusBadge}
+            </div>
+            <button class="star-btn ${isStarred ? "starred" : ""}" onclick="toggleStar('${q.id}')">${isStarred ? "★ 已收藏" : "☆ 收藏"}</button>
+          </div>
+          <p class="q-stem"><span class="q-label">${escHtml(q.label)}：</span>${escHtml(q.stem)}</p>
+          <textarea class="scratchpad" placeholder="可在此試寫答案或關鍵字（會自動儲存）..." oninput="saveNote('${q.id}', this.value)">${escHtml(noteVal)}</textarea>
+          <div class="btn-group">
+            <button class="primary" onclick="toggleReveal('${q.id}')">${isRevealed ? "隱藏參考解答" : "顯示參考解答"}</button>
+          </div>
+          ${ansHtml}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      const main = document.getElementById("mainArea");
+      document.getElementById("toggleAllAnsBtn").style.display = mode === "list" ? "inline-block" : "none";
+      document.getElementById("toggleAllAnsBtn").textContent = showAllListAns ? "全部收合解答" : "全部展開解答";
+
+      if (filtered.length === 0) {
+        main.innerHTML = `<div class="panel empty-state">目前篩選條件下沒有題目，請切換其他條件。</div>`;
+        return;
+      }
+
+      if (mode === "quiz") {
+        const q = filtered[currentIndex];
+        const pct = Math.round(((currentIndex + 1) / filtered.length) * 100);
+        main.innerHTML = `
+          <div class="progress-wrap">
+            <span>第 ${currentIndex + 1} / ${filtered.length} 題</span>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span>${pct}%</span>
+          </div>
+          ${renderQuestionCard(q, false)}
+          <div class="nav-row">
+            <button onclick="prevQ()" ${currentIndex === 0 ? "disabled" : ""}>← 上一題</button>
+            <button class="primary" onclick="nextQ()" ${currentIndex >= filtered.length - 1 ? "disabled" : ""}>下一題 →</button>
+          </div>
+          <div class="shortcut-hint">鍵盤快捷鍵：Space 展開／隱藏解答 ｜ ← / → 切換題目</div>
+        `;
+      } else {
+        let htmlStr = `<div class="progress-wrap"><span>共篩選出 ${filtered.length} 題</span></div>`;
+        filtered.forEach(q => { htmlStr += renderQuestionCard(q, true); });
+        main.innerHTML = htmlStr;
+      }
+    }
+
+    window.toggleReveal = function(id) {
+      revealedMap[id] = !revealedMap[id];
+      render();
+    };
+
+    window.markSelf = function(id, val) {
+      state.results[id] = val;
+      saveState();
+      render();
+    };
+
+    window.toggleStar = function(id) {
+      state.starred[id] = !state.starred[id];
+      saveState();
+      render();
+    };
+
+    window.saveNote = function(id, val) {
+      state.notes[id] = val;
+      saveState();
+    };
+
+    window.prevQ = function() {
+      if (currentIndex > 0) { currentIndex--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    };
+
+    window.nextQ = function() {
+      if (currentIndex < filtered.length - 1) { currentIndex++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    };
+
+    ["chapterFilter", "scopeFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => applyFilters(true));
+    });
+
+    document.getElementById("modeQuizBtn").addEventListener("click", () => {
+      mode = "quiz";
+      document.getElementById("modeQuizBtn").classList.add("active");
+      document.getElementById("modeListBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("modeListBtn").addEventListener("click", () => {
+      mode = "list";
+      document.getElementById("modeListBtn").classList.add("active");
+      document.getElementById("modeQuizBtn").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      shuffled = !shuffled;
+      document.getElementById("shuffleBtn").classList.toggle("active", shuffled);
+      applyFilters(true);
+    });
+
+    document.getElementById("toggleAllAnsBtn").addEventListener("click", () => {
+      showAllListAns = !showAllListAns;
+      render();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (confirm("確定要清除所有作答紀錄、筆記與收藏嗎？")) {
+        state = { results: {}, starred: {}, notes: {} };
+        revealedMap = {};
+        saveState();
+        applyFilters(true);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (mode !== "quiz" || filtered.length === 0) return;
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      const q = filtered[currentIndex];
+      if (e.key === "ArrowRight") nextQ();
+      else if (e.key === "ArrowLeft") prevQ();
+      else if (e.key === " ") { e.preventDefault(); toggleReveal(q.id); }
+    });
+
+    applyFilters(true);
+  </script>
+</body>
+</html>
